@@ -1,0 +1,16 @@
+{
+  "name": "invoice-app",
+  "version": "1.0.0",
+  "description": "Modern invoice app with PDF/PNG export and tenant management",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "electron": "latest",
+    "html2canvas": "1.4.1",
+    "html2pdf.js": "0.10.1",
+    "nodemailer": "^6.10.1"
+  }
+}

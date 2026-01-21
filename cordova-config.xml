@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.margies.invoiceapp" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Invoice App</name>
+    <description>
+        Margie's Apartment Invoice Management - Create, track, and export invoices with full tenant management.
+    </description>
+    <author email="contact@margies.app" href="https://cordova.apache.org">
+        Margie's Management
+    </author>
+    <content src="index.html" />
+    
+    <!-- Preferences -->
+    <preference name="Orientation" value="portrait" />
+    <preference name="AndroidPersistentFileLocation" value="Compatibility" />
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="android-minSdkVersion" value="25" />
+    <preference name="android-targetSdkVersion" value="35" />
+    
+    <!-- Allow Intents -->
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="tel:*" />
+    <allow-intent href="sms:*" />
+    <allow-intent href="mailto:*" />
+    <allow-intent href="geo:*" />
+    <allow-intent href="file://*" />
+    
+    <!-- Access to file system -->
+    <access origin="file://*" />
+    
+    <!-- Platform-specific Preferences -->
+    <platform name="android">
+        <allow-intent href="market:*" />
+    </platform>
+</widget>

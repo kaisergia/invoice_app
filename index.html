@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice App</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Setup Section -->
+    <div class="setup-section" id="setupSection">
+      <div class="setup-card">
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+          <button class="tab-btn active" data-tab="invoice">Invoice</button>
+          <button class="tab-btn" data-tab="tenants">Manage Tenants</button>
+        </div>
+
+        <!-- Invoice Tab Content -->
+        <div class="tab-content" id="invoiceTab">
+          <h1 class="setup-title">Invoice Creator</h1>
+          <p class="setup-subtitle">Select location and tenant</p>
+          
+          <div class="form-group">
+            <label for="apartmentSelect">Location *</label>
+            <select id="apartmentSelect" class="input-field">
+              <option value="">-- Select Location --</option>
+              <option value="Margie's Apartment">Margie's Apartment</option>
+              <option value="Margie's Boarding House">Margie's Boarding House</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tenantSelect">Tenant *</label>
+            <select id="tenantSelect" class="input-field">
+              <option value="">-- Select or Add Tenant --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="billDate">Bill Date *</label>
+            <input type="date" id="billDate" class="input-field">
+          </div>
+
+          <button class="btn btn-primary" id="proceedBtn">Proceed to Invoice</button>
+        </div>
+
+        <!-- Tenant Tab Content -->
+        <div class="tab-content hidden" id="tenantsTab">
+          <h1 class="setup-title">Manage Tenants</h1>
+          
+          <div class="tenant-form">
+            <div class="form-group">
+              <label for="tenantFormName">Tenant Name *</label>
+              <input type="text" id="tenantFormName" class="input-field" placeholder="Full name">
+            </div>
+
+            <div class="form-group">
+              <label for="tenantRegistrationDate">Registration Date *</label>
+              <input type="date" id="tenantRegistrationDate" class="input-field">
+            </div>
+
+            <div class="form-group">
+              <label for="tenantPhone">Phone Number *</label>
+              <input type="tel" id="tenantPhone" class="input-field" placeholder="e.g., 09123456789">
+            </div>
+
+            <div class="form-group">
+              <label for="tenantFacebookName">Facebook Name</label>
+              <input type="text" id="tenantFacebookName" class="input-field" placeholder="Facebook account name">
+            </div>
+
+            <div class="form-group">
+              <label for="tenantFacebookLink">Facebook Link</label>
+              <input type="url" id="tenantFacebookLink" class="input-field" placeholder="https://facebook.com/...">
+            </div>
+
+            <div class="form-group">
+              <label for="tenantEmail">Email *</label>
+              <input type="email" id="tenantEmail" class="input-field" placeholder="tenant@email.com">
+            </div>
+
+            <button class="btn btn-primary" id="addTenantBtn">+ Add Tenant</button>
+          </div>
+
+          <!-- Tenants List -->
+          <div class="tenants-list">
+            <h3>Registered Tenants</h3>
+            <div id="tenantsListContainer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Tenant Modal -->
+    <div class="modal hidden" id="editTenantModal">
+      <div class="modal-content">
+        <h3>Edit Tenant</h3>
+        
+        <input type="hidden" id="editTenantId">
+        
+        <div class="form-group">
+          <label for="editTenantName">Tenant Name *</label>
+          <input type="text" id="editTenantName" class="input-field" placeholder="Full name">
+        </div>
+
+        <div class="form-group">
+          <label for="editTenantRegistrationDate">Registration Date *</label>
+          <input type="date" id="editTenantRegistrationDate" class="input-field">
+        </div>
+
+        <div class="form-group">
+          <label for="editTenantPhone">Phone Number *</label>
+          <input type="tel" id="editTenantPhone" class="input-field" placeholder="e.g., 09123456789">
+        </div>
+
+        <div class="form-group">
+          <label for="editTenantFacebookName">Facebook Name</label>
+          <input type="text" id="editTenantFacebookName" class="input-field" placeholder="Facebook account name">
+        </div>
+
+        <div class="form-group">
+          <label for="editTenantFacebookLink">Facebook Link</label>
+          <input type="url" id="editTenantFacebookLink" class="input-field" placeholder="https://facebook.com/...">
+        </div>
+
+        <div class="form-group">
+          <label for="editTenantEmail">Email *</label>
+          <input type="email" id="editTenantEmail" class="input-field" placeholder="tenant@email.com">
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="saveEditTenant()">Save Changes</button>
+          <button class="btn btn-secondary" onclick="closeEditTenantModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoice Section -->
+    <div class="invoice-section hidden" id="invoiceSection">
+      <div class="invoice-container">
+        <div class="invoice-header">
+          <div class="header-content">
+            <h2>Invoice</h2>
+            <div class="header-info">
+              <p><strong>Location:</strong> <span id="displayApartment">-</span></p>
+              <p><strong>Tenant:</strong> <span id="displayTenant">-</span></p>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="backBtn">← Back to Setup</button>
+        </div>
+
+        <!-- Invoice Table -->
+        <div id="invoiceContent">
+          <table class="invoice-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="invoiceTableBody">
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Add Item Form -->
+        <div class="add-item-form">
+          <div class="form-group">
+            <label for="description">Description *</label>
+            <input type="text" id="description" class="input-field" placeholder="e.g., Water bill, Maintenance fee">
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Amount (₱ ) *</label>
+            <input type="number" id="amount" class="input-field" placeholder="0.00" step="0.01" min="0">
+          </div>
+
+          <button class="btn btn-accent" id="addItemBtn">+ Add Item</button>
+        </div>
+
+        <!-- Total Section -->
+        <div class="total-section">
+          <div class="total-row">
+            <span>Total:</span>
+            <span id="totalAmount" class="total-value">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button class="btn btn-success" id="savePdfBtn">Save as PDF</button>
+          <button class="btn btn-info" id="savePngBtn">Save as PNG</button>
+          <button class="btn btn-warning" id="emailPngBtn">📧 Email PNG</button>
+          <button class="btn btn-outline" id="viewFolderBtn">📁 View Folder</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal hidden" id="successModal">
+      <div class="modal-content">
+        <h3>Invoice Saved Successfully!</h3>
+        <p id="successMessage">Your invoice has been saved.</p>
+        <button class="btn btn-primary" id="closeModalBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
